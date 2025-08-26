@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Biblioteca de Códigos</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.css" rel="stylesheet" />
+<style>
+    body {
+        background: #f0f4f8;
+        color: #333;
+    }
+    header {
+        background: linear-gradient(90deg, #bb11cb 0%, #4ABFD9 100%);
+        color: white;
+        text-align: center;
+        padding: 2rem 1rem;
+        margin-bottom: 2rem;
+        border-radius: 0 0 15px 15px;
+    }
+    .card { border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .code-card { position: relative; padding: 1.5rem; }
+    .code-card:hover { transform: translateY(-2px); transition: transform 0.2s; }
+    .code-content, .code-description { display: none; margin-top: 0.8rem; }
+    .remove-card { position: absolute; top: 10px; right: 10px; z-index: 10; }
+    .filter-btn { margin: 0.2rem 0.2rem 0.2rem 0; }
+    .add-section .form-control, .add-section .form-select, .add-section button { margin-bottom: 0.8rem; }
+    .code-title-container {
+        display: flex; 
+        align-items: center;
+        cursor: pointer;
+    }
+    .arrow {
+        font-weight: bold;
+        transition: transform 0.2s;
+    }
+    .code-title { margin-left: 0.5rem; }
+    pre { margin:0; border-radius: 8px; padding: 1rem; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Minha Biblioteca de Códigos</h1>
+    <p>Organize seus códigos e aprenda enquanto cria sua própria biblioteca!</p>
+</header>
+
+<div class="container">
+
+    <!-- Filtros -->
+    <div class="mb-4" id="filter-container">
+        <div class="btn-group flex-wrap" role="group" aria-label="Filtros">
+            <button class="btn btn-outline-primary active filter-btn" data-filter="all">Todos</button>
+            <button class="btn btn-outline-primary filter-btn" data-filter="frontend">Front-end</button>
+            <button class="btn btn-outline-primary filter-btn" data-filter="backend">Back-end</button>
+            <button class="btn btn-outline-primary filter-btn" data-filter="geral">Assuntos Gerais</button>
+        </div>
+    </div>
+
+    <!-- Adicionar código -->
+    <div class="card mb-5 p-4">
+        <div class="row g-3 add-section">
+            <div class="col-md-3">
+                <input type="text" class="form-control" id="code-title" placeholder="Título do código">
+            </div>
+            <div class="col-md-4">
+                <textarea class="form-control" id="code-content" rows="3" placeholder="Código"></textarea>
+            </div>
+            <div class="col-md-3">
+                <textarea class="form-control" id="code-description" rows="3" placeholder="Descrição"></textarea>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select mb-2" id="code-category">
+                    <option value="frontend">Front-end</option>
+                    <option value="backend">Back-end</option>
+                    <option value="geral">Assuntos Gerais</option>
+                </select>
+                <input type="text" class="form-control mb-2" id="new-category" placeholder="Nova categoria">
+                <button class="btn btn-primary w-100" id="add-code">Adicionar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de códigos -->
+    <div id="code-list" class="row g-4">
+        <div class="col-12 col-md-6">
+            <div class="card code-card" data-category="frontend">
+                <div class="code-title-container">
+                    <span class="arrow">▼</span>
+                    <strong class="code-title">Alterar Cor de Fundo com JS</strong>
+                </div>
+                <pre class="code-content"><code class="language-javascript">document.body.style.backgroundColor = 'lightblue';</code></pre>
+                <p class="code-description">Muda a cor de fundo da página para azul claro usando JavaScript.</p>
+                <button class="btn btn-danger btn-sm remove-card">&times;</button>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="card code-card" data-category="backend">
+                <div class="code-title-container">
+                    <span class="arrow">▼</span>
+                    <strong class="code-title">Conexão com Banco MySQL (Node.js)</strong>
+                </div>
+                <pre class="code-content"><code class="language-javascript">const mysql = require('mysql');
+const connection = mysql.createConnection({host: 'localhost', user: 'root', password: '', database: 'test'});
+connection.connect();</code></pre>
+                <p class="code-description">Exemplo básico de conexão com um banco MySQL usando Node.js.</p>
+                <button class="btn btn-danger btn-sm remove-card">&times;</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+<script>
+const cardsContainer = document.getElementById('code-list');
+const filterContainer = document.getElementById('filter-container');
+
+function attachCardEvents(card) {
+    const titleContainer = card.querySelector('.code-title-container');
+    const arrow = card.querySelector('.arrow');
+    titleContainer.addEventListener('click', () => {
+        const content = card.querySelector('.code-content');
+        const desc = card.querySelector('.code-description');
+        const isVisible = content.style.display === 'block';
+        content.style.display = isVisible ? 'none' : 'block';
+        desc.style.display = isVisible ? 'none' : 'block';
+        arrow.textContent = isVisible ? '▼' : '▲';
+    });
+
+    card.querySelector('.remove-card').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if(confirm('Deseja realmente remover este código?')) card.parentElement.remove();
+    });
+}
+
+document.querySelectorAll('.code-card').forEach(attachCardEvents);
+
+function filterCards(category) {
+    document.querySelectorAll('.code-card').forEach(card => {
+        const col = card.parentElement;
+        col.style.display = (category === 'all' || card.dataset.category === category) ? 'block' : 'none';
+    });
+}
+
+filterContainer.addEventListener('click', (e) => {
+    if(e.target.classList.contains('filter-btn')) {
+        filterContainer.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        filterCards(e.target.dataset.filter);
+    }
+});
+
+document.getElementById('add-code').addEventListener('click', () => {
+    const title = document.getElementById('code-title').value.trim();
+    const content = document.getElementById('code-content').value.trim();
+    const description = document.getElementById('code-description').value.trim();
+    let category = document.getElementById('code-category').value;
+    const newCat = document.getElementById('new-category').value.trim();
+
+    if(newCat) {
+        category = newCat.toLowerCase().replace(/\s+/g, '-');
+        if(!Array.from(filterContainer.querySelectorAll('.filter-btn')).some(b => b.dataset.filter === category)) {
+            const btn = document.createElement('button');
+            btn.classList.add('btn','btn-outline-primary','filter-btn','me-1','mb-1');
+            btn.dataset.filter = category;
+            btn.textContent = newCat;
+            filterContainer.querySelector('.btn-group').appendChild(btn);
+            btn.addEventListener('click', () => {
+                filterContainer.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filterCards(category);
+            });
+        }
+    }
+
+    if(!title || !content) return alert('Título e código são obrigatórios!');
+
+    const col = document.createElement('div');
+    col.classList.add('col-12','col-md-6');
+    const card = document.createElement('div');
+    card.classList.add('card','code-card','p-3');
+    card.dataset.category = category;
+    card.innerHTML = `
+        <div class="code-title-container">
+            <span class="arrow">▼</span>
+            <strong class="code-title ms-2">${title}</strong>
+        </div>
+        <pre class="code-content"><code class="language-javascript">${content}</code></pre>
+        <p class="code-description">${description}</p>
+        <button class="btn btn-danger btn-sm remove-card">&times;</button>
+    `;
+    attachCardEvents(card);
+    col.appendChild(card);
+    cardsContainer.appendChild(col);
+    Prism.highlightAll(); // Atualiza a colorização
+
+    document.getElementById('code-title').value = '';
+    document.getElementById('code-content').value = '';
+    document.getElementById('code-description').value = '';
+    document.getElementById('new-category').value = '';
+});
+</script>
+
+</body>
+</html>
